@@ -1,0 +1,22 @@
+{
+  "name": "mac-cleaner",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Local, AI-assisted Mac cleaner and uninstaller. Moves things to the Bin, never deletes.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/main.js",
+    "demo": "node src/main.js --demo",
+    "scan-only": "node src/main.js --read-only",
+    "test": "node --test 'test/*.test.js'",
+    "test:bin": "REAL_BIN=1 node --test test/realbin.test.js",
+    "app": "bash scripts/build-app.sh"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0"
+  },
+  "license": "MIT"
+}

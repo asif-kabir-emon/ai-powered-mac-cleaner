@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mac Cleaner</title>
+<link rel="icon" href="/logo.svg">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<nav aria-label="Sections">
+  <h1><img src="/logo.svg" alt="">Mac Cleaner</h1>
+  <button data-tab="home" aria-current="page">Home</button>
+  <button data-tab="junk">Junk files</button>
+  <button data-tab="app">Uninstall apps</button>
+  <button data-tab="leftovers">Leftovers</button>
+  <button id="settings">AI settings</button>
+  <div class="theme" role="group" aria-label="Appearance"><button data-theme-pick="auto" title="Follow macOS">Auto</button><button data-theme-pick="light">Light</button><button data-theme-pick="dark">Dark</button></div>
+  <div class="disk" id="disk"></div>
+</nav>
+<main>
+  <p class="notice" id="mode" hidden></p>
+  <header>
+    <div class="head"><button id="back" hidden>‹ All apps</button><h2 id="title"></h2><p id="intro"></p></div>
+    <div class="actions"><button id="explain" hidden>Explain with AI</button><button id="scan">Scan</button></div>
+  </header>
+  <p class="notice" id="ai-off" hidden>Want each item explained in more detail? <button class="link" id="ai-on">Set up AI help</button></p>
+  <div id="progress" role="status" hidden><div><strong id="doing"></strong><span id="now"></span><progress id="bar"></progress></div></div>
+  <p class="notice error" id="error" role="alert" hidden></p>
+  <div id="outcome"></div>
+  <div id="overview" hidden></div>
+  <div id="filters" hidden>
+    <div class="tabs" id="f-match" role="group" aria-label="Is the app still on this Mac?"></div>
+    <div class="bar">
+      <input id="f-text" type="search" placeholder="Search" aria-label="Search names and locations">
+      <button id="f-more" aria-expanded="false" aria-controls="advanced">Filters</button>
+      <button id="f-select">Select all</button>
+    </div>
+    <div class="advanced" id="advanced" hidden>
+      <label>Label <select id="f-status"><option value="">Any</option><option value="safe">Safe</option><option value="review">Check first</option><option value="keep">Keep</option><option value="busy">In use</option></select></label>
+      <label id="f-place-row">Kind of file <select id="f-place"></select></label>
+      <label>Size <select id="f-size"><option value="0">Any</option><option value="1">Over 1 MB</option><option value="10">Over 10 MB</option><option value="100">Over 100 MB</option><option value="1000">Over 1 GB</option></select></label>
+      <label>Last changed <select id="f-age"><option value="0">Any time</option><option value="30">Over 1 month ago</option><option value="180">Over 6 months ago</option><option value="365">Over 1 year ago</option></select></label>
+      <label>Sort by <select id="f-sort"><option value="size">Largest first</option><option value="old">Oldest first</option><option value="name">Name</option></select></label>
+      <label class="check"><input type="checkbox" id="f-movable"> Only what I can move</label>
+      <label class="check"><input type="checkbox" id="f-unshared"> Hide shared</label>
+    </div>
+    <p class="summary" id="f-count" role="status"></p>
+  </div>
+  <div id="content"></div>
+</main>
+<footer id="tray" hidden>
+  <div><strong id="picked"></strong><span id="picked-size"></span></div>
+  <button id="clear">Clear</button>
+  <button id="review" class="primary">Review</button>
+</footer>
+
+<dialog id="confirm" aria-labelledby="confirm-title">
+  <h3 id="confirm-title"></h3>
+  <p id="confirm-note">Changed your mind later? You can put things back from the Bin until you empty it. The space is freed when you empty it.</p>
+  <div class="scroll" id="confirm-list"></div>
+  <div class="buttons"><button id="cancel">Cancel</button><button id="move" class="danger">Move to Bin</button></div>
+</dialog>
+
+<dialog id="consent" aria-labelledby="consent-title">
+  <h3 id="consent-title"></h3>
+  <p id="consent-who"></p>
+  <p>Your home folder, user name, computer name and email addresses are replaced. File contents are never sent. File and folder names are, so check the list for anything private.</p>
+  <p>The answer can only make a label more careful. It cannot select or move anything.</p>
+  <p id="consent-count"></p>
+  <pre class="scroll" id="consent-data"></pre>
+  <div class="buttons"><button id="consent-no">Cancel</button><button id="consent-yes" class="primary">Send and explain</button></div>
+</dialog>
+<dialog id="ai-dialog" aria-labelledby="ai-title">
+  <h3 id="ai-title">AI settings</h3>
+  <p>Choose who explains your files. AI you already set up on this Mac is used automatically, and you are asked before anything is sent.</p>
+  <div id="ai-found"></div>
+  <label for="ai-provider">AI service</label>
+  <select id="ai-provider"></select>
+  <div id="ai-url-row"><label for="ai-url">Address</label>
+    <input id="ai-url" type="url" placeholder="https://api.example.com/v1" spellcheck="false" autocomplete="off">
+    <small>Works with services that accept OpenAI-style requests, such as Groq, DeepSeek or Mistral, or Ollama on this Mac (http://127.0.0.1:11434/v1).</small></div>
+  <p id="ai-cli-note">Uses your Claude Code sign-in, so no API key is needed. It counts towards your Claude plan's limits. Mac Cleaner turns off its file and command tools, so it can only answer.</p>
+  <div id="ai-key-row"><label for="ai-key">API key</label>
+  <input id="ai-key" type="password" spellcheck="false" autocomplete="off">
+  <small id="ai-key-help"></small></div>
+  <label for="ai-model">Model</label>
+  <div class="pair"><input id="ai-model" spellcheck="false" autocomplete="off"><button id="ai-load">Check key and list models</button></div>
+  <small id="ai-model-help" role="status"></small>
+  <label class="check"><input type="checkbox" id="ai-remember"> Remember in this Mac's Keychain</label>
+  <small>If unticked, this choice is forgotten when you stop Mac Cleaner.</small>
+  <p class="notice error" id="ai-error" role="alert" hidden></p>
+  <div class="buttons"><button id="ai-forget">Remove my choice</button><button id="ai-cancel">Cancel</button><button id="ai-save" class="primary">Save</button></div>
+</dialog>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
