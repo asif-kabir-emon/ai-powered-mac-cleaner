@@ -1,0 +1,29 @@
+name: Feature request
+description: Suggest an idea
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Describe what you are trying to do and what gets in the way. Issues are public, so leave out private file names.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: safety
+    attributes:
+      label: Could it affect anyone's files or privacy?
+      description: For example, would it move something new to the Bin, select more items, or send more to an AI service? If it cleans a new kind of file, say what is lost and whether it comes back by itself. Write "No" if not.
+    validations:
+      required: true
+  - type: textarea
+    id: other
+    attributes:
+      label: Anything else?
+      description: Other ways you considered, or links that help.
